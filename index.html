@@ -131,6 +131,14 @@ footer{max-width:980px;margin:0 auto 40px;padding:0 16px;color:var(--muted);font
 .label-body{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:4px;}
 .figure-col{flex:0 0 auto;}
 .match-col{flex:1 1 260px;min-width:250px;}
+/* A figure with many markers makes the legend taller than the image, which left
+   a column of dead space under the radiograph. Past five markers the tray and
+   the legend go UNDER a wider figure instead, with the legend in as many
+   columns as fit. */
+.label-body.stacked{display:block;}
+.label-body.stacked .figure-col{width:100%;}
+.label-body.stacked .match-col{width:100%;min-width:0;margin-top:14px;}
+.label-body.stacked .legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:5px 14px;}
 .figwrap{position:relative;display:inline-block;line-height:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;touch-action:pan-y;}
 /* A radiograph above the options on an ordinary multiple-choice question: the
    image is the question, so it is sized like the figure of a matching item but
@@ -1654,10 +1662,18 @@ function labelQuestionHTML(q){
       : `<div class="label-status partial">${n} of ${tot} correct — drag the red ones somewhere else</div>`;
   }
 
+  // Many markers -> stack, and let the figure use the full card width (capped so
+  // a slide crop is not blown up past about 1.5x and softened).
+  const stacked = q.zones.length >= 5;
+  const baseW = q.figw || 330;
+  const figStyle = stacked
+    ? `width:100%;max-width:${Math.min(860, Math.round(baseW * 1.5))}px;`
+    : `width:${baseW}px;max-width:100%;`;
+
   return `
-    <div class="label-body">
+    <div class="label-body${stacked ? ' stacked' : ''}">
       <div class="figure-col">
-        <div class="figwrap" id="fig${idx}" style="width:${q.figw || 330}px;max-width:100%;">
+        <div class="figwrap" id="fig${idx}" style="${figStyle}">
           <img src="${q.img}" alt="Anatomy diagram" draggable="false">
           ${zonesHTML}
         </div>
