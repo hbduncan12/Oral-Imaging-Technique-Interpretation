@@ -1394,9 +1394,12 @@ function selectOption(qIdx, optIdx){
 function slideInnerHTML(q){
   // No loading="lazy": the element only exists once someone has asked for it, and
   // a lazy image that is briefly off-screen never loads at all.
-  return `<img src="slides/${q.slide.f}" alt="${q.slide.label}">`
+  // `f` already carries whatever folder the slides were published into -- which
+  // for this site is none, because GitHub's web uploader drops a folder's files
+  // at the repo root.
+  return `<img src="${q.slide.f}" alt="${q.slide.label}">`
        + `<div class="slide-cap">${q.slide.label} &middot; `
-       + `<a href="slides/${q.slide.f}" target="_blank" rel="noopener">open full size</a></div>`;
+       + `<a href="${q.slide.f}" target="_blank" rel="noopener">open full size</a></div>`;
 }
 
 function toggleSlide(qIdx){
